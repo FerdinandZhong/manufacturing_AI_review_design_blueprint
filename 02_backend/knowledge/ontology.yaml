@@ -1,3 +1,4 @@
+# Lance knowledge-asset taxonomy used by kb.py (ontology_class). The business ontology is npi_ontology.yaml.
 classes:
   Requirement:     {description: "An engineering requirement", modality: structured}
   DesignImage:     {description: "CAD/thermal map illustrating a design", modality: image}
@@ -7,6 +8,10 @@ classes:
   RequirementDoc:  {description: "Source requirement document", modality: text}
   ResearchFigure: {description: "Original published research figure with a source locator", modality: image}
   ResearchDocument: {description: "Attributed published source excerpt or document", modality: text}
+  # Structured targets of the asset relations below (Ossie datasets in npi.ossie.yaml); no asset is classified as these.
+  TestPlan:        {description: "A planned verification test (npi.ossie.yaml test_plan)", modality: structured}
+  Part:            {description: "A synthetic BOM item (npi.ossie.yaml bom_item)", modality: structured}
+  DesignSpec:      {description: "A design specification (npi.ossie.yaml design_spec)", modality: structured}
 relations:
   - {from: DesignImage,    rel: illustrates, to: Requirement}
   - {from: TestReport,     rel: evidences,   to: TestPlan}

@@ -326,6 +326,18 @@ export interface SemanticContext {
 export interface SemanticAnswer extends SemanticContext {
   answer: string; narration: string; note: string; image_inputs: string[]; prompt: unknown; answer_sha256: string
 }
+export interface OssieField { name: string; description: string; label: string; datatype: string; role: string; is_time: boolean }
+export interface OssieGraph {
+  version: string
+  model: string
+  nodes: { id: string; label: string; source: string; description: string; primary_key: string[]; fields: OssieField[] }[]
+  edges: { id: string; source: string; target: string; from_field: string; to_field: string; description: string; kind: string }[]
+  metrics: { id: string; description: string; expression: string; datatype: string; dataset: string; grain: string; unit: string; concept: string }[]
+  ontology: { version: string; name: string;
+    concepts: { id: string; label: string; definition: string; synonyms: string[]; datasets: string[]; metric: string | null }[]
+    relations: { id: string; source: string; target: string; description: string; multiplicity: string }[] }
+}
+export const getOssieGraph = (signal?: AbortSignal) => api.get<OssieGraph>('/semantic/ossie', { signal }).then(r => r.data)
 export const getSemanticContext = (questionId: string, signal?: AbortSignal, programId = 'PACK-ATLAS-01') => api.get<SemanticContext>('/semantic/context', { params: { question_id: questionId, program_id: programId }, signal }).then(r => r.data)
 export const explainSemanticContext = (questionId: string, narration: 'template' | 'model', includeImages: boolean, signal?: AbortSignal, programId = 'PACK-ATLAS-01') => api.post<SemanticAnswer>('/semantic/explain', { question_id: questionId, narration, include_images: includeImages, program_id: programId }, { signal }).then(r => r.data)
 export const semanticAssetUrl = (id: string) => `/api/semantic/assets/${encodeURIComponent(id)}`
