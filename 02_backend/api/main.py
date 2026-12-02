@@ -204,7 +204,7 @@ def query_program_data(pid: str, request: Request, dataset: Literal['requirement
         if not q:
             return True
         text = json.dumps(row,ensure_ascii=False).casefold()
-        if q.casefold() in text or q.casefold() in translate_text(text,'zh'):
+        if q.casefold() in text or any(q.casefold() in translate_text(text,lang) for lang in ('zh','zh-TW')):
             return True
         return normalized_query != q and all(term.casefold() in text for term in normalized_query.split())
     rows = [r for r in rows if (not requirement_id or r.get('req_id') == requirement_id)

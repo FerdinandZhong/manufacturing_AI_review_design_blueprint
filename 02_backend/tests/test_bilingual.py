@@ -133,3 +133,29 @@ def test_compound_summary_is_translated_before_short_claims():
 
 if __name__=='__main__':
     assert translate_text('Ready') != 'Ready'
+
+
+def test_traditional_chinese_preserves_facts_and_uses_taiwan_verdicts():
+    source = {'recommendation':'CONDITIONAL','score':.995,'test_id':'T-ATLAS-thermal-01',
+              'narrative':'Gate review for PACK-ATLAS-01: recommendation CONDITIONAL.'}
+    result = localize_payload(source,'zh-TW')
+    assert result['recommendation'] == 'CONDITIONAL' and result['score'] == .995
+    assert '有條件通過' in result['narrative'] and 'PACK-ATLAS-01' in result['narrative']
+    assert translate_text('PASS','zh-TW') == '通過' and translate_text('FAIL','zh-TW') == '不通過'
+    assert translate_text('Ready','zh-TW') != translate_text('Ready','zh')
+
+
+def test_traditional_chinese_header_and_queries():
+    from common.i18n import parse_language
+    assert parse_language('zh-TW') == 'zh-TW' and parse_language('zh-Hant-TW') == 'zh-TW'
+    assert parse_language('zh-CN,zh;q=0.9') == 'zh' and parse_language('en-US') == 'en'
+    assert normalize_query('熱隔離') == normalize_query('热隔离') == 'thermal containment'
+    assert nifi_intent('哪些處理器無效或已停止？') == 'health'
+    assert semantic_intent('熱風險來自哪些證據？') == 'thermal'
+    app = FastAPI()
+    @app.get('/api/x')
+    def x(): return {'title': 'Ready'}
+    app.add_middleware(LocalizationMiddleware)
+    response = TestClient(app).get('/api/x', headers={'Accept-Language': 'zh-TW'})
+    assert response.headers['content-language'] == 'zh-TW'
+    assert response.json()['title'] == translate_text('Ready','zh-TW')

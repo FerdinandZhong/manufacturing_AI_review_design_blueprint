@@ -1,0 +1,18 @@
+[
+  [
+    "(?:Atlas|The Atlas program) (?:has|shows|records) (?:a |an )?([A-Z]+) thermal (?:bench )?(?:result|test result)\\s*(\\[F-TEST\\])[.!]?",
+    "阿特拉斯的熱測試結果為{0} {1}。"
+  ],
+  [
+    "(?:Atlas|The Atlas program) (?:has|shows|records) (?:a |an )?([A-Z]+) (?:thermal )?(?:design-risk|risk) (?:band|rating)\\s*(\\[F-RISK\\])[.!]?",
+    "阿特拉斯的熱設計風險等級為{0} {1}。"
+  ],
+  [
+    "(?:Atlas|The Atlas program) (?:has|specifies|requires) (?:a |an )?thermal (?:target|requirement) (?:of |at )?([^\\n]+?)\\s*(\\[F-REQ\\])[.!]?",
+    "阿特拉斯的熱目標為 {0} {1}。"
+  ],
+  [
+    "(?:The external study|The published study) (?:contains|reports|provides) (\\d+) (?:published )?experiments\\s*(\\[F-REF\\])[.!]?",
+    "外部研究報告了 {0} 項實驗 {1}。"
+  ]
+]

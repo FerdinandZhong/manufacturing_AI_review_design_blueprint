@@ -129,6 +129,6 @@ MCP tests are an explicit development/release check: `python -m pytest mcp_serve
 
 ### Language
 
-Set optional `NPI_LANGUAGE=zh` for Chinese presentation text, or `en` for English.
+Set optional `NPI_LANGUAGE=zh` for Simplified Chinese presentation text, `zh-TW` for Traditional Chinese (Taiwan), or `en` for English. IDs, values and verdicts are unchanged in every language.
 Chinese knowledge and engineering search arguments are supported without this setting.
 `CDSW_APIV2_KEY` remains the sole authentication credential.
