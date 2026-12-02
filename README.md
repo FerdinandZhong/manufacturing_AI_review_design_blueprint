@@ -54,6 +54,8 @@ Engineering teams often review requirements, design specifications, tests, stand
 - Lance multimodal knowledge retrieval for design images, technical documents, test reports, and reference photographs.
 - Five-worker agentic workflow that gathers evidence and streams a narrative; a pure function computes PASS, CONDITIONAL, or FAIL.
 - Private Cloudera AI AMP application, API-v2 deployment automation, GitHub Actions validation, and an optional stdio MCP adapter.
+- **Three interface languages.** English, Simplified Chinese and Traditional Chinese (Taiwan) cover the UI, API output and MCP (`NPI_LANGUAGE=en|zh|zh-TW`). IDs, values and verdicts stay canonical. `02_backend/scripts/generate_zh_tw_locales.py` regenerates the zh-TW catalogs.
+- **Ossie semantic layer.** `02_backend/knowledge/npi.ossie.yaml` (Ossie `0.2.0.dev0`), the Layer 4 ontology `npi_ontology.yaml` and its mapping. Check them with `python 02_backend/knowledge/check_semantic.py`. The semantic page shows Question context, Ossie model, Metrics and Ontology lenses on a React Flow canvas.
 
 ## Quickstart / Guide
 
