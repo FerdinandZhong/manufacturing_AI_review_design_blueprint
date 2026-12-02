@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from knowledge import semantic
+from knowledge import ossie, semantic
 
 router = APIRouter(prefix='/api/semantic', tags=['Semantic context'])
 
@@ -23,6 +23,12 @@ class ExplainRequest(BaseModel):
 @router.get('/model')
 def model():
     return semantic.metadata()
+
+
+@router.get('/ossie')
+def ossie_graph():
+    """Ossie 0.2.0.dev0 model, Layer 4 ontology and mapping, projected for the semantic canvas."""
+    return ossie.model_graph()
 
 
 @router.get('/context')
@@ -77,6 +83,6 @@ def measurements():
 
 
 if __name__ == '__main__':
-    assert len(router.routes) == 5
+    assert len(router.routes) == 6
     assert ExplainRequest().narration == 'template'
     print('semantic API OK — read-only source routes and prose-only explanations')

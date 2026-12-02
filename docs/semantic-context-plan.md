@@ -133,3 +133,13 @@ This avoids presenting photographs alone as the requested real structured-plus-u
 - [Manufacturing real-document guidance](../../semantic-hub/docs/manufacturing-real-document-sources.md)
 - [DOE provenance manifest](../../semantic-hub/docs/demo-inputs/manufacturing-real/manifest.json)
 - [Local image manifest](../02_backend/data_generation/assets/references/manifest.json)
+
+## Ossie semantic layer (2 December 2026)
+
+`02_backend/knowledge/npi.ossie.yaml` declares the NPI data in the Apache Ossie `0.2.0.dev0` subset used by unstructured-data-ai-ready-v2. It has 9 datasets, typed fields, 8 declared joins and 7 metrics. `npi_ontology.yaml` uses the Ossie Layer 4 shape, and `npi_model.mapping.yaml` binds each concept to model fields. `semantic_context.yaml` keeps the demo questions, layout and curated links, and each entity names the Ossie datasets it reads. `ontology.yaml` remains the Lance asset taxonomy and now declares TestPlan, Part and DesignSpec.
+
+Check the files with `python 02_backend/knowledge/check_semantic.py`. The model also passes unstructured-data-ai-ready-v2's `normalize()`. This is not the official Ossie validator.
+
+`design_risk_scores.entity_id` points at a requirement or a design specification depending on `entity_type`, so it is recorded as a polymorphic reference in the HELIOS extension, not as a join. The bench margin is the ratio metric `bench_measured_to_target` minus 1; v2's metric grammar has no subtraction across tables.
+
+The semantic page has four lenses: **Question context**, **Ossie model**, **Metrics** and **Ontology**. They are drawn with the shared React Flow canvas (`SemanticCanvas.tsx`, the same file as the AML app). New display strings are in `zh.json`, and `generate_zh_tw_locales.py` regenerates `zh-TW.json`.
