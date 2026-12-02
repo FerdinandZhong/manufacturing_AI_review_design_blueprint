@@ -104,3 +104,24 @@ def test_language_uses_same_single_auth_key(monkeypatch):
             return httpx.Response(200,json=[])
     monkeypatch.setattr(server.httpx,'Client',FakeClient)
     assert server.search_knowledge('热隔离')==[]
+
+
+def test_traditional_chinese_language_header(monkeypatch):
+    monkeypatch.setenv('NPI_API_BASE_URL','https://npi.example.com/api')
+    monkeypatch.setenv('CDSW_APIV2_KEY','test-key')
+    seen = {}
+    class FakeClient:
+        def __init__(self,**kwargs):pass
+        def __enter__(self):return self
+        def __exit__(self,*args):return False
+        def request(self,method,url,**kwargs):
+            seen['lang'] = kwargs['headers']['Accept-Language']
+            return httpx.Response(200,json=[])
+    monkeypatch.setattr(server.httpx,'Client',FakeClient)
+    for value in ('zh-TW', 'zh-Hant'):
+        monkeypatch.setenv('NPI_LANGUAGE', value)
+        server._request('GET', '/programs')
+        assert seen['lang'] == 'zh-TW'
+    monkeypatch.setenv('NPI_LANGUAGE', 'ja')
+    with pytest.raises(RuntimeError, match='zh-TW'):
+        server._request('GET', '/programs')

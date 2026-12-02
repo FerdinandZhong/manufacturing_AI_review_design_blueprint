@@ -1,0 +1,238 @@
+[
+  [
+    "Gate review for {0}: recommendation {1}.",
+    "專案 {0} 的關卡審查：建議為{1}。"
+  ],
+  [
+    "{0} of 5 findings collected.",
+    "已收集 5 項發現中的 {0} 項。"
+  ],
+  [
+    "{0} of {1} requirements have design and test links ({2}% coverage).",
+    "{1} 項需求中有 {0} 項具備設計和測試關聯（覆蓋率 {2}%）。"
+  ],
+  [
+    "Validation results: {0} PASS, {1} MARGINAL, {2} FAIL.",
+    "驗證結果：{0} 項通過，{1} 項臨界，{2} 項不通過。"
+  ],
+  [
+    "The recommendation is driven by {0}.",
+    "建議依據：{0}。"
+  ],
+  [
+    "{0} failed validation tests",
+    "{0} 項驗證測試不通過"
+  ],
+  [
+    "{0} marginal validation result(s)",
+    "{0} 項驗證結果處於臨界狀態"
+  ],
+  [
+    "{0} requirements with incomplete coverage",
+    "{0} 項需求覆蓋不完整"
+  ],
+  [
+    "{0} missing required standard(s)",
+    "缺少 {0} 項必需標準"
+  ],
+  [
+    "Tests needing attention: {0}.",
+    "需要關注的測試：{0}。"
+  ],
+  [
+    "{0} requirements still need complete design and test links; inspect Coverage findings for their IDs.",
+    "仍有 {0} 項需求需要補齊設計和測試關聯；請在覆蓋情況中檢視其標識。"
+  ],
+  [
+    "Missing test-plan standards: {0}.",
+    "測試計劃缺少的標準：{0}。"
+  ],
+  [
+    "The model flags {0} of {1} scored requirements as HIGH risk.",
+    "模型在 {1} 項已評分需求中標記了 {0} 項高風險需求。"
+  ],
+  [
+    "The highest-scored requirement is {0}, with a {1}% predicted risk score ({2}).",
+    "評分最高的需求為 {0}，預測風險分數為 {1}%（{2}）。"
+  ],
+  [
+    "Retrieved {0} supporting sources.",
+    "已檢索到 {0} 個支援性來源。"
+  ],
+  [
+    "The strongest match is {0} [{1}], with relevance {2} on a 0–1 scale.",
+    "最相關的來源為 {0} [{1}]，相關度為 {2}（範圍 0–1）。"
+  ],
+  [
+    "Verification test: {0} [{1}].",
+    "驗證測試：{0} [{1}]。"
+  ],
+  [
+    "Review workers unavailable: {0}. Inspect the retained evidence before deciding.",
+    "不可用的審查智慧代理：{0}。請在決策前檢查保留的證據。"
+  ],
+  [
+    "Traceability coverage for {0}: {1}% ({2}/{3} requirements traced).",
+    "專案 {0} 的可追溯覆蓋率：{1}%（已關聯 {2}/{3} 項需求）。"
+  ],
+  [
+    "Coverage gaps: {0}.",
+    "覆蓋缺口：{0}。"
+  ],
+  [
+    "{0} requirements checked against design specs and test plans.",
+    "已根據設計規格和測試計劃檢查 {0} 項需求。"
+  ],
+  [
+    "Test verdicts for {0}: {1}.",
+    "專案 {0} 的測試判定：{1}。"
+  ],
+  [
+    "Flagged (MARGINAL/FAIL) tests: {0}.",
+    "已標記的測試（臨界／不通過）：{0}。"
+  ],
+  [
+    "{0} total test results reviewed.",
+    "共審查 {0} 項測試結果。"
+  ],
+  [
+    "EV-battery standards compliance for {0}: missing coverage for {1}.",
+    "專案 {0} 的電動汽車電池標準覆蓋：缺少 {1} 的覆蓋。"
+  ],
+  [
+    "Required standards: {0}.",
+    "必需標準：{0}。"
+  ],
+  [
+    "{0}/{1} required standards covered.",
+    "已覆蓋 {0}/{1} 項必需標準。"
+  ],
+  [
+    "Test-plan standards coverage for {0}: all required standards linked.",
+    "專案 {0} 的測試計劃標準覆蓋：已關聯全部必需標準。"
+  ],
+  [
+    "Design risk assessment for {0}: {1} scored {2} ({3}), global model feature ranking starts with {4}.",
+    "專案 {0} 的設計風險評估：{1} 得分為 {2}（{3}），全域性模型特徵排名首位為 {4}。"
+  ],
+  [
+    "Model explanation top drivers: {0}.",
+    "模型解釋的主要影響因素：{0}。"
+  ],
+  [
+    "{0} requirement(s) scored for design risk.",
+    "已對 {0} 項需求進行設計風險評分。"
+  ],
+  [
+    "Design risk assessment for {0}: no current requirement scores available.",
+    "專案 {0} 的設計風險評估：當前沒有可用的需求評分。"
+  ],
+  [
+    "Knowledge reuse for {0}: top hit asset {1} (ontology_class={2}), linked to {3}.",
+    "專案 {0} 的知識複用：首位匹配資產 {1}（本體類別={2}），關聯到 {3}。"
+  ],
+  [
+    "Title: {0}.",
+    "標題：{0}。"
+  ],
+  [
+    "{0} related asset(s) found for requirement-driven design reuse.",
+    "為需求驅動的設計複用找到 {0} 項相關資產。"
+  ],
+  [
+    "Knowledge reuse for {0}: no related assets found for requirement-driven query.",
+    "專案 {0} 的知識複用：需求驅動的查詢未找到相關資產。"
+  ],
+  [
+    "Atlas has a {0} thermal bench result [F-TEST] and a {1} design-risk band [F-RISK].",
+    "阿特拉斯的熱臺架結果為{0} [F-TEST]，設計風險等級為{1} [F-RISK]。"
+  ],
+  [
+    "The external study contributes {0} published experiments with peak cell temperatures from {1} to {2} °C [{3}:Table 2].",
+    "外部研究提供了 {0} 項已發表實驗，電芯峰值溫度範圍為 {1} 至 {2} °C [{3}:Table 2]。"
+  ],
+  [
+    "Atlas has a {0} thermal result [F-TEST].",
+    "阿特拉斯的熱測試結果為{0} [F-TEST]。"
+  ],
+  [
+    "Atlas shows a {0} thermal risk band [F-RISK].",
+    "阿特拉斯的熱風險等級為{0} [F-RISK]。"
+  ],
+  [
+    "Atlas specifies a thermal target of {0} [F-REQ].",
+    "阿特拉斯規定的熱目標為 {0} [F-REQ]。"
+  ],
+  [
+    "The external study reports {0} published experiments [F-REF].",
+    "外部研究報告了 {0} 項已發表實驗 [F-REF]。"
+  ],
+  [
+    "Use predefined concept: {0}.",
+    "使用預定義概念：{0}。"
+  ],
+  [
+    "Atlas thermal target ({0})",
+    "阿特拉斯熱目標（{0}）"
+  ],
+  [
+    "Generated validation report {0}: {1}; {2}; {3}",
+    "生成的驗證報告 {0}：{1}；{2}；{3}"
+  ],
+  [
+    "{0} failed · {1} marginal",
+    "{0} 項不通過 · {1} 項臨界"
+  ],
+  [
+    "{0} computed test results reviewed",
+    "已審查 {0} 項計算測試結果"
+  ],
+  [
+    "{0}% · {1} of {2} covered",
+    "{0}% · 已覆蓋 {1}/{2} 項"
+  ],
+  [
+    "{0} requirements need design or test links",
+    "{0} 項需求需要設計或測試關聯"
+  ],
+  [
+    "{0} standards missing from test plans",
+    "測試計劃缺少 {0} 項標準"
+  ],
+  [
+    "{0} retained bulletins were returned for {1}.",
+    "已傳回 {1} 的 {0} 條保留公告。"
+  ],
+  [
+    "{0} direct child processors are not running or report invalid configuration.",
+    "{0} 個直接子處理器未執行或報告了無效設定。"
+  ],
+  [
+    "The current flow contains {0} visible direct child processors and {1} connections.",
+    "當前流程包含 {0} 個可見的直接子處理器和 {1} 條連線。"
+  ],
+  [
+    "{0} of {1} visible processors are running, with {2} FlowFiles queued.",
+    "{1} 個可見處理器中有 {0} 個正在執行，佇列中有 {2} 個流檔案。"
+  ],
+  [
+    "Group {0}",
+    "組 {0}"
+  ],
+  [
+    "Inspect {0}",
+    "檢視 {0}"
+  ],
+  [
+    "Preview {0}",
+    "預覽 {0}"
+  ],
+  [
+    "Updated \"{0}\".",
+    "已更新“{0}”。"
+  ],
+  [
+    "Registered \"{0}\" — now active. The agents will use it.",
+    "已註冊“{0}”並啟用。智慧代理將使用此模型。"
+  ]
+]

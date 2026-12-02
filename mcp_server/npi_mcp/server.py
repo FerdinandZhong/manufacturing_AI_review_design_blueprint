@@ -49,9 +49,10 @@ def _request(method: str, path: str, *, params: dict | None = None, payload: dic
     headers = _headers()
     language = os.environ.get('NPI_LANGUAGE', '').strip().lower()
     if language:
-        if language not in {'en', 'zh', 'zh-cn'}:
-            raise RuntimeError('NPI_LANGUAGE must be en or zh')
-        headers['Accept-Language'] = 'zh-CN' if language.startswith('zh') else 'en'
+        accept = {'en': 'en', 'zh': 'zh-CN', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW', 'zh-hant': 'zh-TW'}.get(language)
+        if not accept:
+            raise RuntimeError('NPI_LANGUAGE must be en, zh (Simplified) or zh-TW (Traditional)')
+        headers['Accept-Language'] = accept
     try:
         with httpx.Client(timeout=_TIMEOUT, follow_redirects=False) as client:
             response = client.request(method, _base_url() + path,

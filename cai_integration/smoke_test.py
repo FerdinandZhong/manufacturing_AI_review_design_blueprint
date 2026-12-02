@@ -98,6 +98,8 @@ def main():
                 assert [e['value'] for e in events if e['type'] == 'recommendation'] == ['CONDITIONAL']
                 chinese = require_ok(client.get('/api/review/PACK-ATLAS-01/stream?review_id=REV-DEPLOY-SMOKE&lang=zh'))
                 assert '有条件通过' in chinese.text and '关卡审查' in chinese.text
+                traditional = require_ok(client.get('/api/review/PACK-ATLAS-01/stream?review_id=REV-DEPLOY-SMOKE&lang=zh-TW'))
+                assert '有條件通過' in traditional.text and '關卡審查' in traditional.text
                 inspection = require_ok(client.post('/api/nifi/ask', json={'question':'当前管道运行状态如何？','mode':'sample'}))
                 assert inspection.headers['content-language'] == 'zh-CN'
                 assert inspection.json()['snapshot']['name'] == '电池测试证据摄取'
@@ -109,7 +111,7 @@ def main():
                 os.environ[name]=value
         db.get_db_path = previous
         workers.chat, narrative.chat = worker_chat, narrative_chat
-    print('NPI smoke OK: HIGH risk, assets, 5 workers, CONDITIONAL, bilingual reports and NiFi, done')
+    print('NPI smoke OK: HIGH risk, assets, 5 workers, CONDITIONAL, en/zh/zh-TW reports and NiFi, done')
 
 
 if __name__ == '__main__':

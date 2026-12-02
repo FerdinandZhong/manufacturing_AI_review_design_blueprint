@@ -1,8 +1,8 @@
 import axios from 'axios'
-import { getLanguage } from './i18n'
+import { acceptLanguage } from './i18n'
 
 export const api = axios.create({ baseURL: '/api', headers: { 'X-NPI-Request': '1' } })
-api.interceptors.request.use(config => { config.headers.set('Accept-Language', getLanguage() === 'zh' ? 'zh-CN' : 'en'); return config })
+api.interceptors.request.use(config => { config.headers.set('Accept-Language', acceptLanguage()); return config })
 
 /** Keep canonical text in UI state so switching languages never repeats a review or model call. */
 function canonicalText(value: unknown): unknown {
@@ -250,7 +250,7 @@ export const streamReview = (
   reviewId: string,
   onEvent: (e: Record<string, unknown>) => void,
 ) =>
-  fetch(`/api/review/${pid}/stream?review_id=${encodeURIComponent(reviewId)}`, { headers: { 'X-NPI-Request': '1', 'Accept-Language': getLanguage() === 'zh' ? 'zh-CN' : 'en' } })
+  fetch(`/api/review/${pid}/stream?review_id=${encodeURIComponent(reviewId)}`, { headers: { 'X-NPI-Request': '1', 'Accept-Language': acceptLanguage() } })
     .then(res => { if (!res.ok) throw new Error(`Review failed (${res.status})`); return streamSSE(res, onEvent) })
 
 export interface LlmModel {
