@@ -1,14 +1,16 @@
-/* Semantic canvas: a React Flow port of the Helios / Semantic Hub canvas design used by
-   unstructured-data-ai-ready-v2 (typed glyph cards, layered columns, dashed curated links,
-   path highlight). No minimap: the stages are small enough for zoom controls and fit-to-view. Read-only: nodes cannot be dragged into a new meaning.
+/* Semantic canvas: Workspace "Model" / Helios Ask look. Table-node cards (top accent bar, name, grey meta line,
+   optional field rows with a key marker), dagre-routed curved edges, grey/blue edge states, dotted background,
+   controls bottom-right. Ported to TypeScript from Helios Flow.jsx / TableNode.jsx (not the prebuilt canvas.js).
+   Read-only: nodes cannot be dragged into a new meaning. dagre ranks the graph, so `lane`, `band` and `anchor`
+   are accepted for compatibility but no longer constrain the layout.
    The same file is used by the AML and Vehicle NPI frontends; keep it app-agnostic. */
-import { memo, useMemo } from 'react'
-import {
-  Background, BackgroundVariant, Controls, Handle, MarkerType, Position, ReactFlow,
-  type Edge, type Node, type NodeProps,
-} from '@xyflow/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Background, BackgroundVariant, Controls, MarkerType, ReactFlow, type Edge, type Node } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import './SemanticCanvas.css'
+import { layout } from './semantic/layout'
+import { RoutedEdge } from './semantic/RoutedEdge'
+import { TableNode, type TableData } from './semantic/TableNode'
 
 export type CanvasKind = 'dataset' | 'metric' | 'concept' | 'value' | 'index' | 'evidence' | 'computed' | 'external'
 export type LinkKind = 'join' | 'relation' | 'binding' | 'computes' | 'retrieval' | 'curated'
@@ -19,21 +21,22 @@ export interface CanvasNode {
   label: string
   sub?: string        // source table, datatype or other one-line context
   badge?: string      // short count such as "6 fields"
-  lane?: number       // optional fixed column; otherwise layered from the links
-  band?: number       // 0 = main band (default); 1 = secondary band drawn below, e.g. metrics
-  anchor?: string     // band-1 node: sit in the same column as this node
+  fields?: string[]   // dataset field names; shown as rows when the card is opened (click)
+  keys?: string[]     // subset of `fields` that are primary-key fields
+  lane?: number       // ignored since the dagre layout; kept so callers need no change
+  band?: number       // ignored, see lane
+  anchor?: string     // ignored, see lane
 }
 export interface CanvasLink { id: string; source: string; target: string; kind: LinkKind; label?: string }
 
-const KIND_STYLE: Record<CanvasKind, { glyph: string; color: string; name: string }> = {
-  dataset: { glyph: 'T', color: '#0891b2', name: 'Dataset' },
-  metric: { glyph: 'Σ', color: '#b45309', name: 'Metric' },
-  concept: { glyph: 'C', color: '#6750e8', name: 'Concept' },
-  value: { glyph: 'V', color: '#64748b', name: 'Value' },
-  index: { glyph: 'L', color: '#0d9488', name: 'Index' },
-  evidence: { glyph: 'E', color: '#16a34a', name: 'Evidence' },
-  computed: { glyph: 'f', color: '#db2777', name: 'Computed' },
-  external: { glyph: 'X', color: '#ea580c', name: 'External' },
+const KIND_NAME: Record<CanvasKind, string> = {
+  dataset: 'Dataset', metric: 'Metric', concept: 'Concept', value: 'Value',
+  index: 'Index', evidence: 'Evidence', computed: 'Computed', external: 'External',
+}
+// Top accent bar per kind: Workspace blue for datasets, its green/amber tokens for computed/metric.
+const KIND_COLOR: Record<CanvasKind, string> = {
+  dataset: '#2d62df', metric: '#b98a1d', concept: '#5a6ea8', value: '#8793a8',
+  index: '#7a5bd0', evidence: '#0f7b8a', computed: '#13866d', external: '#9aa5b8',
 }
 const LINK_STYLE: Record<LinkKind, { name: string; dash?: string }> = {
   join: { name: 'Declared join' },
@@ -43,79 +46,10 @@ const LINK_STYLE: Record<LinkKind, { name: string; dash?: string }> = {
   retrieval: { name: 'Retrieval path', dash: '6 4' },
   curated: { name: 'Curated reference', dash: '6 4' },
 }
+const GREY = '#9aa5b8', BLUE = '#2d62df', DIM = '#cfd6e4'
 
-const STEP_X = 290, STEP_Y = 104, STEP_Y_TB = 124
-
-/** Longest-path layering (sources left) of the main band, barycentre ordering inside each column,
-    then a secondary band below: each band-1 node sits under its anchor's column (or right of its inputs).
-    Pure and deterministic. */
-function layout(nodes: CanvasNode[], links: CanvasLink[], vertical = false): Record<string, { x: number; y: number }> {
-  const main = nodes.filter(n => !n.band), extra = nodes.filter(n => n.band)
-  const mainIds = new Set(main.map(n => n.id)), ids = new Set(nodes.map(n => n.id))
-  const valid = links.filter(l => ids.has(l.source) && ids.has(l.target) && l.source !== l.target)
-  const lane: Record<string, number> = {}
-  const visiting = new Set<string>()
-  const depth = (id: string): number => {
-    if (lane[id] !== undefined) return lane[id]
-    const fixed = nodes.find(n => n.id === id)?.lane
-    if (fixed !== undefined) return (lane[id] = fixed)
-    if (visiting.has(id)) return 0  // cycle guard
-    visiting.add(id)
-    const parents = valid.filter(l => l.target === id && mainIds.has(l.source)).map(l => l.source)
-    const value = parents.length ? Math.max(...parents.map(depth)) + 1 : 0
-    visiting.delete(id)
-    return (lane[id] = value)
-  }
-  main.forEach(n => depth(n.id))
-  // Band 1: under the anchor, else one column right of the latest input, resolved in declaration order.
-  extra.forEach(n => {
-    if (n.anchor && lane[n.anchor] !== undefined) { lane[n.id] = lane[n.anchor]; return }
-    const inputs = valid.filter(l => l.target === n.id && lane[l.source] !== undefined).map(l => lane[l.source])
-    lane[n.id] = inputs.length ? Math.max(...inputs) + 1 : 0
-  })
-  const row: Record<string, number> = {}
-  const pos: Record<string, { x: number; y: number }> = {}
-  // LR: layers are columns, order runs down. TB: layers are rows, order runs across.
-  const at = (layer: number, index: number, offset: number) => vertical
-    ? { x: offset + index * STEP_X, y: layer * STEP_Y_TB }
-    : { x: layer * STEP_X, y: offset + index * STEP_Y }
-  const place = (list: CanvasNode[], top: number) => {
-    const columns = new Map<number, CanvasNode[]>()
-    list.forEach(n => columns.set(lane[n.id], [...(columns.get(lane[n.id]) || []), n]))
-    let rows = 0
-    ;[...columns.keys()].sort((a, b) => a - b).forEach(col => {
-      const ordered = columns.get(col)!.map((n, index) => {
-        const near = valid.flatMap(l => l.source === n.id ? [l.target] : l.target === n.id ? [l.source] : [])
-          .map(id => row[id]).filter(Number.isFinite)
-        return { n, b: near.length ? near.reduce((a, c) => a + c, 0) / near.length : index }
-      }).sort((a, b) => a.b - b.b)
-      ordered.forEach(({ n }, index) => { row[n.id] = index; pos[n.id] = at(col, index, top) })
-      rows = Math.max(rows, ordered.length)
-    })
-    return rows
-  }
-  const mainRows = place(main, 0)
-  if (extra.length) place(extra, vertical ? mainRows * STEP_X + 40 : mainRows * STEP_Y + 48)
-  return pos
-}
-
-type CardData = CanvasNode & { selected: boolean; dimmed: boolean; onPath: boolean; vertical: boolean; kindName: string } & Record<string, unknown>
-
-const Card = memo(function Card({ data }: NodeProps<Node<CardData>>) {
-  const style = KIND_STYLE[data.kind]
-  return <div className={`sc-card${data.selected ? ' is-selected' : ''}${data.dimmed ? ' is-dimmed' : ''}${data.onPath ? ' on-path' : ''}`}
-    style={{ ['--sc-kind' as string]: style.color }} title={data.sub ? `${data.label}\n${data.sub}` : data.label}>
-    <Handle type="target" position={data.vertical ? Position.Top : Position.Left} className="sc-handle" />
-    <span className="sc-glyph" aria-hidden="true">{style.glyph}</span>
-    <span className="sc-text">
-      <span className="sc-kind">{data.kindName}{data.badge ? ` · ${data.badge}` : ''}</span>
-      <strong>{data.label}</strong>
-      {data.sub && <span className="sc-sub">{data.sub}</span>}
-    </span>
-    <Handle type="source" position={data.vertical ? Position.Bottom : Position.Right} className="sc-handle" />
-  </div>
-})
-const nodeTypes = { card: Card }
+const nodeTypes = { table: TableNode }
+const edgeTypes = { routed: RoutedEdge }
 
 export function SemanticCanvas({ nodes, links, selected, onSelect, path, ariaLabel, height = 480, direction = 'LR', translate = (text: string) => text }: {
   nodes: CanvasNode[]
@@ -129,52 +63,72 @@ export function SemanticCanvas({ nodes, links, selected, onSelect, path, ariaLab
   translate?: (text: string) => string   // UI language for legend and kind names
 }) {
   const vertical = direction === 'TB'
-  const positions = useMemo(() => layout(nodes, links, vertical), [nodes, links, vertical])
+  const [opened, setOpened] = useState<Set<string>>(new Set())
+  const box = useRef<HTMLDivElement>(null)
+  // Layout once per graph shape; selection and path changes only restyle.
+  const graphKey = nodes.map(n => n.id).join('|') + '#' + links.map(l => l.id).join('|') + (vertical ? 'TB' : 'LR')
+  const { positions, routes } = useMemo(() => layout(nodes.map(n => n.id), links, vertical),
+    [graphKey])
   const hasPath = Boolean(path && path.nodes.size)
-  const flowNodes: Node<CardData>[] = nodes.map(n => ({
-    id: n.id, type: 'card', position: positions[n.id] || { x: 0, y: 0 }, draggable: false,
-    data: { ...n, kindName: translate(KIND_STYLE[n.kind].name), vertical, selected: n.id === selected, onPath: Boolean(path?.nodes.has(n.id)),
-      dimmed: hasPath && !path!.nodes.has(n.id) && n.id !== selected },
-    ariaLabel: `${KIND_STYLE[n.kind].name} ${n.label}`,
+  const flowNodes: Node<TableData>[] = nodes.map(n => ({
+    id: n.id, type: 'table', position: positions[n.id] || { x: 0, y: 0 }, draggable: false,
+    style: { width: 220, ['--sc-kind' as string]: KIND_COLOR[n.kind] },
+    data: { ...n, kindName: translate(KIND_NAME[n.kind]), keyLabel: translate('key'), vertical, open: opened.has(n.id), selected: n.id === selected,
+      onPath: Boolean(path?.nodes.has(n.id)), dimmed: hasPath && !path!.nodes.has(n.id) && n.id !== selected },
+    ariaLabel: `${KIND_NAME[n.kind]} ${n.label}`,
+    zIndex: opened.has(n.id) ? 9 : 0,
   }))
   const flowEdges: Edge[] = links.filter(l => positions[l.source] && positions[l.target]).map(l => {
     const touches = l.source === selected || l.target === selected
     const onPath = Boolean(path?.links.has(l.id))
-    const strong = touches || onPath
-    const color = onPath ? '#ea580c' : touches ? 'var(--sc-accent)' : '#b9b3c9'
+    const hit = touches || onPath
+    const dim = hasPath && !hit
+    const color = hit ? BLUE : dim ? DIM : GREY
     return {
       // With a highlighted path, label only the path; otherwise label the selected node's links.
-      id: l.id, source: l.source, target: l.target, type: 'default', label: (hasPath ? onPath : touches) ? l.label : undefined,
-      animated: onPath, className: `sc-edge sc-edge-${l.kind}${hasPath && !onPath && !touches ? ' is-dimmed' : ''}`,
-      style: { stroke: color, strokeWidth: strong ? 2.4 : 1.4, strokeDasharray: LINK_STYLE[l.kind].dash },
+      id: l.id, source: l.source, target: l.target, type: 'routed', data: { points: routes[l.id] || [] }, interactionWidth: 14,
+      label: (hasPath ? onPath : touches) ? l.label : undefined, zIndex: hit ? 5 : 0,
+      className: `sc-edge sc-edge-${l.kind}`,
+      style: { stroke: color, strokeWidth: hit ? 3 : dim ? 1 : 1.2, opacity: dim ? 0.35 : 1, strokeDasharray: LINK_STYLE[l.kind].dash },
       markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
-      labelBgPadding: [6, 3] as [number, number], labelBgBorderRadius: 4,
-      labelStyle: { fontSize: 11, fontWeight: 600, fill: '#2a2440' },
+      labelBgPadding: [3, 1] as [number, number], labelBgBorderRadius: 4,
+      labelStyle: { fontSize: 9.5, fontWeight: 600, fill: '#586275' },
       labelBgStyle: { fill: '#ffffff', fillOpacity: 0.92 },
     }
   })
+  // The library writes English titles on its control buttons; set them in the page language.
+  const zoomIn = translate('Zoom in'), zoomOut = translate('Zoom out'), fitView = translate('Fit view'), controls = translate('Canvas controls')
+  useEffect(() => {
+    const set = (selector: string, text: string) => box.current?.querySelectorAll(selector).forEach(el => { el.setAttribute('title', text); el.setAttribute('aria-label', text) })
+    set('.react-flow__controls-zoomin', zoomIn); set('.react-flow__controls-zoomout', zoomOut); set('.react-flow__controls-fitview', fitView)
+    box.current?.querySelector('.react-flow__controls')?.setAttribute('aria-label', controls)
+  }, [zoomIn, zoomOut, fitView, controls, graphKey])
+  const click = (id: string) => {
+    onSelect(id)
+    if (nodes.find(n => n.id === id)?.fields?.length) setOpened(prev => { const next = new Set(prev); if (!next.delete(id)) next.add(id); return next })
+  }
   const kinds = [...new Set(nodes.map(n => n.kind))]
   const linkKinds = [...new Set(links.map(l => l.kind))]
   return <div className="sc-root">
-    <div className="sc-stage" style={{ height }} aria-label={ariaLabel} role="group">
-      {/* Remount when the node set changes (lens switch) so fitView frames the new graph. */}
-      <ReactFlow key={nodes.map(n => n.id).join('|')} nodes={flowNodes} edges={flowEdges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.08 }}
-        minZoom={0.35} maxZoom={1.6} nodesDraggable={false} nodesConnectable={false} elementsSelectable
-        onNodeClick={(_, node) => onSelect(node.id)} proOptions={{ hideAttribution: true }}>
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#d9d8e1" />
-        <Controls showInteractive={false} position="bottom-left" />
-</ReactFlow>
+    <div className="sc-stage" ref={box} style={{ height }} aria-label={ariaLabel} role="group">
+      {/* Remount when the graph changes (lens or direction switch) so fitView frames the new layout. */}
+      <ReactFlow key={graphKey} nodes={flowNodes} edges={flowEdges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} fitView fitViewOptions={{ padding: 0.12, maxZoom: 1 }}
+        minZoom={0.15} maxZoom={2} nodesDraggable={false} nodesConnectable={false} elementsSelectable
+        onNodeClick={(_, node) => click(node.id)} proOptions={{ hideAttribution: true }}>
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#e3e7ef" />
+        <Controls showInteractive={false} position="bottom-right" />
+      </ReactFlow>
     </div>
     <div className="sc-legend" aria-label={translate('Legend')}>
-      {kinds.map(kind => <span key={kind} className="sc-legend-item"><span className="sc-legend-glyph" style={{ background: KIND_STYLE[kind].color }}>{KIND_STYLE[kind].glyph}</span>{translate(KIND_STYLE[kind].name)}</span>)}
-      {linkKinds.map(kind => <span key={kind} className="sc-legend-item"><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="#6b6584" strokeWidth="2" strokeDasharray={LINK_STYLE[kind].dash} /></svg>{translate(LINK_STYLE[kind].name)}</span>)}
-      {hasPath && <span className="sc-legend-item"><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="#ea580c" strokeWidth="2.4" /></svg>{translate('Selected path')}</span>}
+      {kinds.map(kind => <span key={kind} className="sc-legend-item"><span className={`sc-swatch k-${kind}`} style={{ ['--sc-kind' as string]: KIND_COLOR[kind] }} />{translate(KIND_NAME[kind])}</span>)}
+      {linkKinds.map(kind => <span key={kind} className="sc-legend-item"><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={GREY} strokeWidth="2" strokeDasharray={LINK_STYLE[kind].dash} /></svg>{translate(LINK_STYLE[kind].name)}</span>)}
+      {hasPath && <span className="sc-legend-item"><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke={BLUE} strokeWidth="3" /></svg>{translate('Selected path')}</span>}
     </div>
     {/* Keyboard and screen-reader access to the same selection as the canvas. */}
     <div className="sc-list" role="listbox" aria-label={`${ariaLabel}: ${translate('items')}`}>
       {nodes.map(n => <button key={n.id} type="button" role="option" aria-selected={n.id === selected}
-        className={n.id === selected ? 'is-selected' : ''} onClick={() => onSelect(n.id)}>
-        <span className="sc-legend-glyph" style={{ background: KIND_STYLE[n.kind].color }}>{KIND_STYLE[n.kind].glyph}</span>{n.label}
+        className={n.id === selected ? 'is-selected' : ''} onClick={() => click(n.id)}>
+        <span className="sc-swatch" style={{ ['--sc-kind' as string]: KIND_COLOR[n.kind] }} />{n.label}
       </button>)}
     </div>
   </div>

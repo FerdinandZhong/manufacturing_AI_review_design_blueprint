@@ -36,6 +36,7 @@ ai_context:
     - engineering requirement
     - target
     - 需求
+    - 要求
     DesignSpec:
     - design
     - design specification
@@ -44,10 +45,12 @@ ai_context:
     Part:
     - BOM item
     - component
+    - part number
     - 零件
     - 物料
     Supplier:
     - vendor
+    - supplier code
     - 供应商
     - 供應商
     TestPlan:
@@ -284,6 +287,24 @@ ontology:
     multiplicity: ManyToOne
     verbalizes:
     - '{Part} has mass {Quantity}'
+  - name: name
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{Part} has name {String}'
+  - name: qty
+    roles:
+    - concept: Integer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{Part} has qty {Integer}'
+  - name: unit_cost
+    roles:
+    - concept: Decimal
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{Part} has unit cost {Decimal}'
 - concept: Supplier
   type: EntityType
   description: A part supplier with a quality rating.

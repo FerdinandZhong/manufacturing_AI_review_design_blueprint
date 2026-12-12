@@ -111,6 +111,18 @@ concept_mappings:
       object_mapping:
         concept: Quantity
         expression: bom_item.mass_kg
+    - relationship: name
+      object_mapping:
+        concept: String
+        expression: bom_item.name
+    - relationship: qty
+      object_mapping:
+        concept: Integer
+        expression: bom_item.qty
+    - relationship: unit_cost
+      object_mapping:
+        concept: Decimal
+        expression: bom_item.unit_cost
 - concept: Supplier
   object_mappings:
   - referent_mappings:

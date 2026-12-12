@@ -32,12 +32,12 @@ export function ContextCanvas({ data, selected, onSelect }: { data: SemanticCont
 
 function project(graph: OssieGraph, lens: Exclude<Lens, 'context'>): { nodes: CanvasNode[]; links: CanvasLink[] } {
   const dataset = (n: OssieGraph['nodes'][number], lane?: number): CanvasNode =>
-    ({ id: n.id, kind: 'dataset', label: t(n.label), sub: n.source, badge: `${n.fields.length} ${t('fields')}`, lane })
+    ({ id: n.id, kind: 'dataset', label: t(n.label), sub: n.source, badge: `${n.fields.length} ${t('fields')}`, lane, fields: n.fields.map(f => f.name), keys: n.primary_key })
   if (lens === 'model') {
     return {
       nodes: graph.nodes.map(n => dataset(n)),
       // Joins point from the referenced (parent) dataset to the referencing one, so parents sit left.
-      links: graph.edges.map(e => ({ id: e.id, source: e.target, target: e.source, kind: 'join', label: e.id.replaceAll('_', ' ') })),
+      links: graph.edges.map(e => ({ id: e.id, source: e.target, target: e.source, kind: 'join' })),
     }
   }
   if (lens === 'metrics') {
@@ -46,7 +46,7 @@ function project(graph: OssieGraph, lens: Exclude<Lens, 'context'>): { nodes: Ca
     return {
       nodes: [
         ...graph.nodes.filter(n => read.has(n.id)).map(n => dataset(n, 0)),
-        ...graph.metrics.map(m => ({ id: `metric:${m.id}`, kind: 'metric' as const, label: m.id.replaceAll('_', ' '), sub: m.expression, lane: ratio(m) ? 2 : 1 })),
+        ...graph.metrics.map(m => ({ id: `metric:${m.id}`, kind: 'metric' as const, label: t(m.id.replaceAll('_', ' ')), sub: m.expression, lane: ratio(m) ? 2 : 1 })),
       ],
       links: [
         ...graph.metrics.filter(m => m.dataset).map(m => ({ id: `reads:${m.id}`, source: m.dataset, target: `metric:${m.id}`, kind: 'computes' as const, label: t(m.grain || 'reads') })),
@@ -96,7 +96,7 @@ export function OssieExplorer({ lens }: { lens: Exclude<Lens, 'context'> }) {
             <td><code>{f.name}</code>{dataset.primary_key.includes(f.name) ? ' 🔑' : ''}</td><td>{f.datatype}</td><td>{t(f.role)}</td></tr>)}</tbody></table>
           <ul>{graph.edges.filter(e => e.source === dataset.id || e.target === dataset.id).map(e => <li key={e.id}><code>{e.from_field} → {e.to_field}</code></li>)}</ul>
         </> : metric ? <>
-          <span className="eyebrow">{t('Metric')}</span><h3>{metric.id}</h3><p>{t(metric.description)}</p>
+          <span className="eyebrow">{t('Metric')}</span><h3>{t(metric.id.replaceAll('_', ' '))}</h3><p>{t(metric.description)}</p>
           <pre className="ossie-formula">{metric.expression}</pre>
           <dl><dt>{t('Grain')}</dt><dd>{t(metric.grain || '—')}</dd><dt>{t('Unit')}</dt><dd>{t(metric.unit || '—')}</dd></dl>
         </> : concept ? <>

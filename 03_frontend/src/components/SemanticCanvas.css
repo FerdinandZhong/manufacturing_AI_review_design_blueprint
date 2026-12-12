@@ -1,26 +1,33 @@
-/* Semantic canvas styling (Helios / Semantic Hub style). App-agnostic: --sc-accent can be overridden. */
-.sc-root { --sc-accent: var(--color-accent, #6750e8); display: grid; gap: 10px; }
-.sc-stage { width: 100%; border: 1px solid #e7e6ec; border-radius: 10px; background: #faf9fc; overflow: hidden; }
-.sc-card { display: flex; align-items: center; gap: 10px; width: 200px; height: 68px; padding: 10px 12px;
-  border: 1px solid #dedbe5; border-left: 4px solid var(--sc-kind); border-radius: 9px; background: #fff;
-  box-shadow: 0 1px 2px rgb(16 0 69 / 0.06); cursor: pointer; transition: opacity .15s, box-shadow .15s; }
-.sc-card:hover { box-shadow: 0 2px 8px rgb(16 0 69 / 0.12); }
-.sc-card.is-selected { border-color: var(--sc-accent); border-left-color: var(--sc-kind); box-shadow: 0 0 0 3px rgb(103 80 232 / 0.18); }
-.sc-card.on-path { box-shadow: 0 0 0 3px rgb(234 88 12 / 0.22); }
-.sc-card.is-dimmed { opacity: 0.38; }
-.sc-glyph { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--sc-kind); color: #fff; font-weight: 700; font-size: 13px; }
-.sc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.sc-text strong { font-size: 13px; color: #1d1830; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-kind { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sc-kind); }
-.sc-sub { font-size: 11px; color: #6b6584; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono, monospace); }
-.sc-handle { opacity: 0; pointer-events: none; }
-.sc-edge.is-dimmed { opacity: 0.3; }
-.sc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #4a4560; }
+/* Semantic canvas styling: Workspace Model stage / Helios Ask (rules from pipeline.css 147-172 and Helios app.css). */
+.sc-root { --sc-accent: var(--color-accent, #2d62df); --soft: #edf3ff; --line: #e9edf4; --muted: #667085; display: grid; gap: 10px; }
+.sc-stage { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; min-width: 0; }
+.pf-table-node { position: relative; width: 220px; min-height: 60px; background: #fff; border: 1px solid #cfd7e6; border-top: 3px solid var(--sc-kind, var(--sc-accent));
+  border-radius: 8px; box-sizing: border-box; font-size: 13px; cursor: pointer; transition: opacity .25s, box-shadow .25s, background .25s; }
+.pf-table-node.k-dataset { background: linear-gradient(#f5f8ff, #fff 60%); }
+.pf-table-node.k-external { border-top-style: dashed; background: #fafbfd; }
+.pf-table-node.k-external .pf-table-head strong { color: #4a5568; }
+.pf-table-head { padding: 8px 12px; display: grid; gap: 2px; }
+.pf-table-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #292f3d; }
+.sc-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; color: var(--muted); font-size: 12px; }
+.sc-meta-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sc-badge { flex: none; font-size: 10px; font-weight: 600; line-height: 1.5; color: #fff; background: var(--sc-kind); border-radius: 4px; padding: 0 6px; }
+.pf-table-node.k-value .sc-badge, .pf-table-node.k-external .sc-badge { color: #fff; }
+.pf-table-fields { list-style: none; margin: 0; padding: 4px 0; border-top: 1px solid var(--line); background: #fff; border-radius: 0 0 8px 8px; box-shadow: 0 8px 18px rgb(21 44 101 / .12); }
+.pf-table-fields li { display: flex; justify-content: space-between; align-items: center; height: 22px; padding: 0 12px; white-space: nowrap; overflow: hidden; }
+.pf-table-fields em { font-style: normal; font-size: 10px; color: var(--sc-accent); }
+.pf-table-node.selected { box-shadow: 0 0 0 2px var(--sc-accent); }
+.pf-table-node.s-hit { border-color: #8fb0ee; background: #f5f8ff; box-shadow: 0 3px 10px rgb(45 98 223 / .14); }
+.pf-table-node.s-hit.selected { box-shadow: 0 0 0 2px var(--sc-accent); }
+.pf-table-node.dimmed { opacity: .28; }
+.pf-table-node:hover { border-color: #8fb0ee; }
+.sc-root .react-flow__handle { opacity: 0; pointer-events: none; }
+.sc-root .react-flow__edge-text { font-size: 10px; fill: #586275; }
+.sc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #4a5568; }
 .sc-legend-item { display: inline-flex; align-items: center; gap: 6px; }
-.sc-legend-glyph { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; flex: none; }
+.sc-swatch { display: inline-block; flex: none; width: 14px; height: 10px; box-sizing: border-box; border: 1px solid #cfd7e6; border-top: 3px solid var(--sc-kind); border-radius: 2px; background: #fff; }
+.sc-swatch.k-external { border-top-style: dashed; background: #fafbfd; }
 .sc-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.sc-list button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid #e7e6ec; border-radius: 999px; background: #fff; font-size: 12px; color: #2a2440; }
-.sc-list button.is-selected { border-color: var(--sc-accent); background: #f1edfe; font-weight: 600; }
-.sc-list button:focus-visible, .sc-card:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+.sc-list button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 12px; color: #292f3d; }
+.sc-list button.is-selected { border-color: var(--sc-accent); background: var(--soft); font-weight: 600; }
+.sc-list button:focus-visible, .pf-table-node:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
 @media (max-width: 720px) { .sc-stage { height: 380px !important; } }
